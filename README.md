@@ -1,6 +1,11 @@
-<p align="center"><img src="assets/header.svg" width="100%" alt="Hey, I'm Victor, aka Reapy. A soldier holds a rainy street against a zombie horde until black smoke rolls in and the town burns, like the hell rounds of my Black Ops III Zombies map Rainy Doom."/></p>
-
 <p align="center"><b>I help dev teams integrate AI into their workflows.</b><br/>Software engineer at Kaizen Solutions · Grenoble 🇫🇷</p>
+
+<p align="center">
+  <a href="https://www.linkedin.com/in/victor-malod/"><img src="assets/badges/linkedin.svg" alt="LinkedIn"/></a>
+  <a href="https://steamcommunity.com/id/mcreaper/myworkshopfiles/?appid=311210"><img src="assets/badges/steam.svg" alt="Steam Workshop"/></a>
+  <a href="https://sp-mod.com/user/127693/reapy#mods"><img src="assets/badges/spt.svg" alt="SPT mods"/></a>
+  <img src="assets/badges/discord.svg" alt="Discord: reapy"/>
+</p>
 
 **AI in practice**<br/>
 ▸ [T7 Companion](https://github.com/McReaper/t7_companion) 🤝 · RAG + MCP server for AI agents, in Go<br/>
@@ -20,6 +25,8 @@
 </p>
 
 **Infra** · my [k3s homelab](https://github.com/VictorMalodPortfolio/Homelab) on an OVH VPS, rebuilt from Git: Argo CD, OpenTofu, SOPS
+
+<p align="center"><img src="assets/header.svg" width="100%" alt="Hey, I'm Victor, aka Reapy. A soldier holds a rainy street against a zombie horde until black smoke rolls in and the town burns, like the hell rounds of my Black Ops III Zombies map Rainy Doom."/></p>
 
 **Modding, my testing ground**<br/>
 ▸ [T7 DXBC](https://github.com/McReaper/t7_dxbc) 🤖 · pure-Go DXBC to HLSL decompiler, each decompilation checked by recompiling and simulating it<br/>
@@ -41,13 +48,6 @@
 </p>
 
 <p align="center"><sub>🤝 AI-assisted, reviewed by me · 🤖 AI-built, end to end</sub></p>
-
-<p align="center">
-  <a href="https://www.linkedin.com/in/victor-malod/"><img src="assets/badges/linkedin.svg" alt="LinkedIn"/></a>
-  <a href="https://steamcommunity.com/id/mcreaper/myworkshopfiles/?appid=311210"><img src="assets/badges/steam.svg" alt="Steam Workshop"/></a>
-  <a href="https://sp-mod.com/user/127693/reapy#mods"><img src="assets/badges/spt.svg" alt="SPT mods"/></a>
-  <img src="assets/badges/discord.svg" alt="Discord: reapy"/>
-</p>
 
 ### :grey_question: About me
 
