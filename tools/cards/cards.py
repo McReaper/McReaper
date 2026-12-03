@@ -22,6 +22,7 @@ from PIL import Image, ImageEnhance, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "src")
 W, H, VH = 480, 300, 200   # card size, height of the visual above the caption
+GUTTER = 3 * 480 / 414      # transparent margin each side: 3 px when the card is shown 420 px wide
 
 TITLE_FONT = "Impact,Haettenschweiler,'Arial Narrow Bold','Franklin Gothic Heavy','Arial Black',sans-serif"
 MONO_FONT = "ui-monospace,'Cascadia Mono',Consolas,Menlo,'DejaVu Sans Mono',monospace"
@@ -67,7 +68,8 @@ def fit_with_blur(path, size):
 def card(alt, title, tagline, chip, accent, visual, css="", defs="", caption=""):
     label, chip_color = chip
     chip_w = len(label) * 8 + 20
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t">
+    g = GUTTER
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{f(W + 2 * g)}" height="{H}" viewBox="{f(-g)} 0 {f(W + 2 * g)} {H}" role="img" aria-labelledby="t">
   <title id="t">{alt}</title>
   <defs>
     <clipPath id="card"><rect width="{W}" height="{H}" rx="14"/></clipPath>
@@ -261,66 +263,155 @@ def homelab():
 
 # ---------------------------------------------------------------- Rumblestrip: drift onto the strip, rumble, steer back
 
+ROAD_LOOP = 396          # common period of the grooves (11 px) and the centre dashes (36 px)
+
+
 def rumblestrip():
-    # The logo's road, turned to run across the card: asphalt, rumble strips, edge lines,
-    # the yellow centre line. The road scrolls; a car drifts onto the strip, rumbles, steers back.
-    top, bot = 52, 148
-    grooves = lambda y: "".join(f'<rect x="{x}" y="{y}" width="5" height="12"/>' for x in range(-11, W + 66, 11))
-    dashes = "".join(f'<rect x="{x}" y="98" width="22" height="4" rx="1"/>' for x in range(-36, W + 72, 36))
-    car = ('<g class="car"><rect x="-19" y="-10" width="38" height="20" rx="6" fill="#e6edf3"/>'
-           '<rect x="4" y="-8" width="9" height="16" rx="2" fill="#30363d"/>'
-           '<rect x="-14" y="-8" width="6" height="16" rx="2" fill="#30363d"/></g>')
+    """The logo's road seen from above, running across the card. The road scrolls; a car drifts
+    onto the rumble strip, shakes, steers back; under the road the checks go green one by one."""
+    rnd = random.Random(42)
+    top, bot = 46, 138                                   # road edges
+    mid = (top + bot) / 2
+    span = range(-ROAD_LOOP, W + ROAD_LOOP, 11)
+    grooves = lambda y: "".join(f'<rect x="{x}" y="{y}" width="5" height="11" rx="1"/>' for x in span)
+    dashes = "".join(f'<rect x="{x}" y="{f(mid - 2)}" width="22" height="4" rx="2"/>'
+                     for x in range(-ROAD_LOOP, W + ROAD_LOOP, 36))
+    specks = "".join(f'<circle cx="{f(rnd.uniform(-ROAD_LOOP, W + ROAD_LOOP))}" cy="{f(rnd.uniform(top + 16, bot - 16))}" '
+                     f'r="{f(rnd.uniform(.5, 1.1))}"/>' for _ in range(200))
+    car_x, lane = 214, (mid + bot - 18) / 2              # the car rides the lower lane
+    car = '''<g class="car"><g class="shake">
+      <path d="M23 -7L118 -30V30L23 7Z" fill="url(#beam)"/>
+      <rect x="-23" y="-12" width="46" height="24" rx="8" fill="url(#body)"/>
+      <path d="M5 -9h7a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5z" fill="#1c2430"/>
+      <rect x="-16" y="-8" width="7" height="16" rx="2.5" fill="#1c2430"/>
+      <rect x="-24" y="-10" width="3" height="5" rx="1" fill="#ff4d4d"/><rect x="-24" y="5" width="3" height="5" rx="1" fill="#ff4d4d"/>
+      <rect x="21" y="-10" width="3" height="5" rx="1" fill="#fff6c4"/><rect x="21" y="5" width="3" height="5" rx="1" fill="#fff6c4"/>
+    </g></g>'''
+    # The checks Rumblestrip runs, as named in its README; lint trips when the car hits the strip.
+    names = ["tests", "spec", "lint", "arch", "vulns", "secrets", "merge"]
+    green_at = {"tests": 8, "spec": 16, "lint": 62, "arch": 68, "vulns": 73, "secrets": 78, "merge": 86}
+    widths = [len(n) * 6.9 + 26 for n in names]
+    chips, chip_css, x = [], [], (W - sum(widths) - 6 * (len(names) - 1)) / 2     # the row is centred
+    for n, w in zip(names, widths):
+        common = f'x="{f(x)}" y="152" width="{f(w)}" height="22" rx="11"'
+        label = lambda colour: (f'<circle cx="{f(x + 11)}" cy="163" r="3.2" fill="{colour}"/>'
+                                f'<text x="{f(x + 19)}" y="167" class="ck" fill="{colour}">{n}</text>')
+        chips.append(f'<g><rect {common} fill="#161b22" stroke="#30363d"/>{label("#6e7681")}</g>'
+                     f'<g class="ok-{n}"><rect {common} fill="#0f2418" stroke="#3fb950"/>{label("#7ee787")}</g>')
+        chip_css.append(f'.ok-{n}{{opacity:0;animation:ok-{n} 6s infinite}}'
+                        f'@keyframes ok-{n}{{0%,{green_at[n]}%{{opacity:0}}{green_at[n] + 2}%,94%{{opacity:1}}97%,100%{{opacity:0}}}}')
+        if n == "lint":
+            chips.append(f'<g class="ko"><rect {common} fill="#2a1213" stroke="#f85149"/>{label("#ff7b72")}</g>')
+        x += w + 6
+    shake = "".join(f'{p}%{{transform:translate({f(rnd.uniform(-.9, .9))}px,{f(rnd.uniform(-1.2, 1.2))}px)}}'
+                    for p in range(38, 53))
     visual = f'''<rect width="{W}" height="{VH}" fill="url(#bggrid)"/>
-    <rect y="{top}" width="{W}" height="{bot - top}" fill="#3a3f47"/>
-    <g class="gr"><g class="strip">{grooves(top + 3)}</g><g class="strip hitme">{grooves(bot - 15)}</g></g>
-    <rect y="{top + 18}" width="{W}" height="3" fill="#f2f2f2"/><rect y="{bot - 21}" width="{W}" height="3" fill="#f2f2f2"/>
-    <g class="ds" fill="#f2c94c">{dashes}</g>
-    <g transform="translate(200 116)">{car}</g>'''
-    defs = '<pattern id="bggrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#9fd8ff" stroke-opacity=".06"/></pattern>'
-    css = '''.strip{fill:#23272d}.gr{animation:gr .3s linear infinite}@keyframes gr{to{transform:translate(-11px,0)}}
-    .ds{animation:ds .6s linear infinite}@keyframes ds{to{transform:translate(-36px,0)}}
-    .hitme{animation:hit 4s infinite}@keyframes hit{0%,34%,58%,100%{fill:#23272d}38%,54%{fill:#f2c94c}}
-    .car{animation:drift 4s ease-in-out infinite}
-    @keyframes drift{0%,8%{transform:translate(0,0) rotate(0)}30%{transform:translate(0,14px) rotate(7deg)}
-    36%{transform:translate(1px,22px) rotate(3deg)}40%{transform:translate(-1px,20px)}44%{transform:translate(1px,23px)}
-    48%{transform:translate(-1px,20px)}52%{transform:translate(0,22px) rotate(-4deg)}78%,100%{transform:translate(0,0) rotate(0)}}'''
-    return card("Rumblestrip: an anti-drift kit for AI-written Go; a car drifts onto the rumble strip and steers back. Written with an AI agent, reviewed by me.",
+    <rect y="{top}" width="{W}" height="{bot - top}" fill="url(#asphalt)"/>
+    <g class="road">
+      <g fill="#ffffff" fill-opacity=".06">{specks}</g>
+      <g fill="#22262c">{grooves(top + 3)}{grooves(bot - 14)}</g>
+      <g fill="#f2c94c">{dashes}</g>
+    </g>
+    <rect y="{top + 16}" width="{W}" height="2.5" fill="#eef1f4"/><rect y="{bot - 18.5}" width="{W}" height="2.5" fill="#eef1f4"/>
+    <ellipse class="glow" cx="{car_x}" cy="{bot - 8}" rx="54" ry="10" fill="url(#hit)"/>
+    <g class="glow" fill="none" stroke="#f2c94c" stroke-width="1.6" stroke-linecap="round">
+      <path d="M{car_x - 30} {bot + 2}q-4 4 0 8"/><path d="M{car_x - 36} {bot + 1}q-5 5 0 10"/>
+      <path d="M{car_x + 30} {bot + 2}q4 4 0 8"/><path d="M{car_x + 36} {bot + 1}q5 5 0 10"/></g>
+    <g transform="translate({car_x} {f(lane)})">{car}</g>
+    {"".join(chips)}'''
+    defs = f'''<pattern id="bggrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#9fd8ff" stroke-opacity=".06"/></pattern>
+    <linearGradient id="asphalt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#444a53"/><stop offset="1" stop-color="#33373e"/></linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f8fa"/><stop offset="1" stop-color="#aeb6bf"/></linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6c4" stop-opacity=".45"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></linearGradient>
+    <radialGradient id="hit"><stop offset="0" stop-color="#f2c94c" stop-opacity=".75"/><stop offset="1" stop-color="#f2c94c" stop-opacity="0"/></radialGradient>'''
+    css = f'''.road{{animation:road 6.6s linear infinite}}@keyframes road{{to{{transform:translate(-{ROAD_LOOP}px,0)}}}}
+    .car{{animation:drift 6s cubic-bezier(.45,.05,.35,1) infinite}}
+    @keyframes drift{{0%,12%{{transform:translate(0,0) rotate(0)}}32%{{transform:translate(0,17px) rotate(6deg)}}
+    38%,50%{{transform:translate(0,22px) rotate(1deg)}}60%{{transform:translate(0,10px) rotate(-6deg)}}72%,100%{{transform:translate(0,0) rotate(0)}}}}
+    .shake{{animation:shake 6s linear infinite}}@keyframes shake{{0%,37%{{transform:none}}{shake}53%,100%{{transform:none}}}}
+    .glow{{opacity:0;animation:glow 6s ease-in-out infinite}}@keyframes glow{{0%,35%{{opacity:0}}40%,50%{{opacity:1}}57%,100%{{opacity:0}}}}
+    .ck{{font:600 11.5px {MONO_FONT}}}
+    .ko{{opacity:0;animation:ko 6s infinite}}@keyframes ko{{0%,38%{{opacity:0}}40%,60%{{opacity:1}}63%,100%{{opacity:0}}}}
+    {"".join(chip_css)}'''
+    return card("Rumblestrip: an anti-drift kit for AI-written Go. A car drifts onto the rumble strip, shakes and steers back, "
+                "while checks (tests, spec, lint, architecture, vulnerabilities, secrets) go green before the merge. Written with an AI agent, reviewed by me.",
                 "RUMBLESTRIP", "Anti-drift kit for AI-written Go", AI_ASSISTED, "#f2c94c", visual, css, defs)
 
 
-# ---------------------------------------------------------------- DockerTooling: a terminal in the container
+# ---------------------------------------------------------------- DockerTooling: a session in the container
 
 def docker_tooling():
     icons = json.load(open(os.path.join(SRC, "icons.json"), encoding="utf-8"))
-    prompt = "tooling:~/workspace$ "
-    lines = ["$ ./scripts/bash/tooling.sh", prompt + "kubectl get pods -A", prompt + "helm list -A", prompt + "tofu plan"]
-    loop, x0, y0, adv = 10.0, 30, 82, 8.4      # adv: forced advance per character, as in the badges
+    loop, adv, lh = 14.0, 7.6, 17          # seconds; forced advance per character; line height
+    x0, y0, char_t = 26, 86, 0.055         # first baseline; seconds per typed character
+    prompt = "tooling:~/workspace$"
+    pct = lambda t: f(t / loop * 100)
+    # (appears at, [(text, class)], typed text or None, typing starts at)
+    script = [
+        (0.3, [("$", "pr")], "./scripts/bash/tooling.sh", 0.55),
+        (2.0, [(prompt, "pr")], "kubectl get deploy -A", 2.3),
+        (3.6, [("NAME            READY", "dim")], None, 0),
+        (3.68, [("argocd-server   ", "tx"), ("1/1", "ok")], None, 0),
+        (3.76, [("traefik         ", "tx"), ("1/1", "ok")], None, 0),
+        (3.84, [("authelia        ", "tx"), ("1/1", "ok")], None, 0),
+        (3.92, [("cert-manager    ", "tx"), ("1/1", "ok")], None, 0),
+        (4.9, [(prompt, "pr")], "tofu plan", 5.2),
+        (6.0, [("No changes.", "okb")], None, 0),
+        (6.08, [("Your infrastructure matches the configuration.", "tx")], None, 0),
+        (6.9, [(prompt, "pr")], None, 0),
+    ]
+    visible = 7                                      # lines that fit in the terminal
     rows, css = [], []
-    for i, text in enumerate(lines):
-        y = y0 + i * 26
-        w = len(text) * adv + 12
-        start, typed = 0.5 + i * 2.1, 0.06 * len(text)
-        a, b = start / loop * 100, (start + typed) / loop * 100
-        rows.append(f'<text x="{x0}" y="{y}" textLength="{f(len(text) * adv)}" lengthAdjust="spacing" class="tm">{text}</text>'
-                    f'<rect class="cv c{i}" x="{x0 - 2}" y="{y - 15}" width="{f(w)}" height="21" fill="#0b0f14"/>')
-        css.append(f'.c{i}{{animation:c{i} {loop}s steps(1) infinite}}'
-                   f'@keyframes c{i}{{0%,{f(a)}%{{transform:translate(0,0)}}'
-                   + "".join(f'{f(a + (b - a) * k / len(text))}%{{transform:translate({f(adv * k)}px,0)}}' for k in range(1, len(text), max(1, len(text) // 12)))
-                   + f'{f(b)}%,94%{{transform:translate({f(w)}px,0)}}95%,100%{{transform:translate(0,0)}}}}')
+    for i, (t, segs, typed, ts) in enumerate(script):
+        y, col, parts = y0 + i * lh, 0, []
+        for text, cls in segs:
+            parts.append(f'<text x="{f(x0 + col * adv)}" y="{y}" textLength="{f(len(text.rstrip()) * adv)}" lengthAdjust="spacing" class="{cls}" xml:space="preserve">{text.rstrip()}</text>')
+            col += len(text)
+        col += 1
+        nxt = script[i + 1][0] if i + 1 < len(script) else None
+        if typed:
+            parts.append(f'<text x="{f(x0 + col * adv)}" y="{y}" textLength="{f(len(typed) * adv)}" lengthAdjust="spacing" class="tx">{typed}</text>')
+            te = ts + len(typed) * char_t
+            parts.append(f'<g class="ty{i}" transform="translate({f(x0 + col * adv)} 0)">'
+                         f'<rect class="cu{i}" x="0" y="{y - 12}" width="{adv}" height="15" fill="#7ee787" fill-opacity=".85"/>'
+                         f'<rect x="{adv}" y="{y - 13}" width="{f((len(typed) + 1) * adv)}" height="18" fill="#0b0f14"/></g>')
+            css.append(f'.ty{i}{{animation:ty{i} {loop}s infinite}}@keyframes ty{i}{{0%,{pct(ts)}%{{transform:translate({f(x0 + col * adv)}px,0);'
+                       f'animation-timing-function:steps({len(typed)},end)}}{pct(te)}%,100%{{transform:translate({f(x0 + (col + len(typed)) * adv)}px,0)}}}}'
+                       f'.cu{i}{{animation:cu{i} {loop}s infinite}}@keyframes cu{i}{{0%,{pct(nxt)}%{{opacity:1}}{f(float(pct(nxt)) + .01)}%,100%{{opacity:0}}}}')
+        elif nxt is None:                            # the last prompt waits with a blinking cursor
+            parts.append(f'<rect class="blink" x="{f(x0 + col * adv)}" y="{y - 12}" width="{adv}" height="15" fill="#7ee787" fill-opacity=".85"/>')
+        rows.append(f'<g class="ln{i}">{"".join(parts)}</g>')
+        css.append(f'.ln{i}{{animation:ln{i} {loop}s infinite}}@keyframes ln{i}{{0%,{pct(t)}%{{opacity:0}}{f(float(pct(t)) + .01)}%,100%{{opacity:1}}}}')
+    # Scroll the session up, smoothly, whenever a line lands below the last visible one.
+    kf, shown, prev = ["0%{transform:translate(0,0)}"], 0, 0
+    for i, (t, *_rest) in enumerate(script):
+        if i >= visible:
+            off = (i - visible + 1) * lh
+            kf.append(f'{pct(t)}%{{transform:translate(0,-{prev}px);animation-timing-function:cubic-bezier(.2,.7,.3,1)}}'
+                      f'{pct(t + .3)}%{{transform:translate(0,-{off}px)}}')
+            prev = off
+    kf.append(f'95.9%{{transform:translate(0,-{prev}px)}}96%,100%{{transform:translate(0,0)}}')
+    css.append(f'.scroll{{animation:scroll {loop}s infinite}}@keyframes scroll{{{"".join(kf)}}}'
+               f'.session{{animation:session {loop}s infinite}}@keyframes session{{0%,89%{{opacity:1}}93%,100%{{opacity:0}}}}')
     whale = icons["docker"]["path"]
     visual = f'''<rect width="{W}" height="{VH}" fill="url(#bggrid)"/>
-    <rect x="16" y="44" width="{W - 32}" height="144" rx="8" fill="#0b0f14" stroke="#30363d" stroke-width="1.5"/>
-    <path d="M16 52a8 8 0 0 1 8-8h{W - 48}a8 8 0 0 1 8 8v8H16z" fill="#161b22"/>
-    <circle cx="32" cy="52" r="4" fill="#ff5f57"/><circle cx="46" cy="52" r="4" fill="#febc2e"/><circle cx="60" cy="52" r="4" fill="#28c840"/>
-    <path transform="translate(220 45) scale(.6)" fill="#2496ED" d="{whale}"/>
-    <text x="240" y="56" class="tb">k8s-tooling</text>
-    <g clip-path="url(#term)">{"".join(rows)}</g>
-    <rect class="cur" x="{x0}" y="{y0 + 3 * 26 + 10}" width="9" height="3" fill="#7ee787"/>'''
-    defs = ('<pattern id="bggrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#9fd8ff" stroke-opacity=".06"/></pattern>'
-            f'<clipPath id="term"><rect x="17" y="61" width="{W - 34}" height="126"/></clipPath>')
-    style = (f".tm{{font:600 14px {MONO_FONT};fill:#c9d1d9}}.tb{{font:600 11px {MONO_FONT};fill:#8b949e}}"
-             ".cur{animation:cur 1s steps(1) infinite}@keyframes cur{50%{opacity:0}}" + "".join(css))
-    return card("DockerTooling: a portable tooling container (kubectl, helm, tofu, k9s, sops) for the homelab, its commands typing in a terminal. Written with an AI agent, reviewed by me.",
+    <ellipse cx="{W / 2}" cy="118" rx="230" ry="80" fill="url(#halo)"/>
+    <rect x="14" y="48" width="452" height="148" rx="9" fill="#000" opacity=".35"/>
+    <rect x="14" y="44" width="452" height="148" rx="9" fill="#0b0f14" stroke="#30363d" stroke-width="1.5"/>
+    <path d="M14.75 53a8.25 8.25 0 0 1 8.25-8.25h434a8.25 8.25 0 0 1 8.25 8.25v14H14.75z" fill="url(#bar)"/>
+    <circle cx="30" cy="56" r="4.5" fill="#ff5f57"/><circle cx="45" cy="56" r="4.5" fill="#febc2e"/><circle cx="60" cy="56" r="4.5" fill="#28c840"/>
+    <path transform="translate(196 49.5) scale(.55)" fill="#2496ED" d="{whale}"/>
+    <text x="214" y="60" class="tb">k8s-tooling — bash</text>
+    <g clip-path="url(#term)"><g class="session"><g class="scroll">{"".join(rows)}</g></g></g>'''
+    defs = (f'<pattern id="bggrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#9fd8ff" stroke-opacity=".06"/></pattern>'
+            f'<clipPath id="term"><rect x="15" y="72" width="450" height="119"/></clipPath>'
+            f'<linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21262d"/><stop offset="1" stop-color="#161b22"/></linearGradient>'
+            f'<radialGradient id="halo"><stop offset="0" stop-color="#2496ED" stop-opacity=".22"/><stop offset="1" stop-color="#2496ED" stop-opacity="0"/></radialGradient>')
+    style = (f".pr,.tx,.dim,.ok,.okb{{font:500 12.5px {MONO_FONT}}}.pr{{fill:#7ee787}}.tx{{fill:#c9d1d9}}.dim{{fill:#8b949e}}"
+             f".ok{{fill:#3fb950}}.okb{{fill:#3fb950;font-weight:700}}.tb{{font:600 11px {MONO_FONT};fill:#8b949e}}"
+             ".blink{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}" + "".join(css))
+    return card("DockerTooling: a portable tooling container for the homelab. In its terminal, the tooling script starts, "
+                "kubectl lists the cluster's deployments and tofu plan finds no changes. Written with an AI agent, reviewed by me.",
                 "DOCKERTOOLING", "Portable tooling container", AI_ASSISTED, "#5cb8ff", visual, style, defs)
 
 

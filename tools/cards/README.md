@@ -24,8 +24,8 @@ shrinks to the screen width, one per row.
 | T7 Companion | current runs along the logo's traces, pads blink | `src/t7-logo.svg`, from t7_companion |
 | Radio Norvinsk | sound waves from the speaker, an ON AIR lamp | `src/radio-norvinsk.jpg`, the mod's thumbnail |
 | Homelab | Git flows into the cluster | drawn in `cards.py` |
-| Rumblestrip | the road scrolls; a car drifts onto the rumble strip, which lights up, and steers back | drawn in `cards.py`, after the repo's logo |
-| DockerTooling | commands type themselves in a terminal | drawn in `cards.py`, Docker icon from `src/icons.json` |
+| Rumblestrip | the road scrolls; a car drifts onto the rumble strip, shakes and steers back while the checks go green, lint tripping on the strip | drawn in `cards.py`, after the repo's logo |
+| DockerTooling | a session types itself in a terminal and scrolls: the tooling script, `kubectl get deploy -A`, `tofu plan` | drawn in `cards.py`, Docker icon from `src/icons.json` |
 
 All animations stop under `prefers-reduced-motion`.
 
@@ -41,3 +41,9 @@ python tools/cards/badges.py           # writes assets/badges/*.svg
 
 Icons are copied from [Simple Icons](https://simpleicons.org) (CC0 1.0) into `src/icons.json`;
 SPT has no brand icon, so it gets a crosshair.
+
+## Widths
+
+Each card has a transparent 3 px gutter on both sides at its README width (420 px). The README
+puts two cards on one line with nothing between them, so the visible gap is always 6 px and a
+pair always spans 834 px, whatever the font; the banner is set to `width="834"` to match.
