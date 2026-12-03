@@ -46,4 +46,4 @@ SPT has no brand icon, so it gets a crosshair.
 
 Each card has a transparent 3 px gutter on both sides at its README width (420 px). The README
 puts two cards on one line with nothing between them, so the visible gap is always 6 px and a
-pair always spans 834 px, whatever the font; the banner is set to `width="834"` to match.
+pair always spans 834 px, whatever the font.

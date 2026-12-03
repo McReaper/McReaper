@@ -40,7 +40,7 @@
 
 ### 🎮 Modding, my testing ground
 
-<p align="center"><img src="assets/header.svg" width="834" alt="Hey, I'm Victor, aka Reapy. A soldier holds a rainy street against a zombie horde until black smoke rolls in and the town burns, like the hell rounds of my Black Ops III Zombies map Rainy Doom."/></p>
+<p align="center"><img src="assets/header.svg" width="100%" alt="Hey, I'm Victor, aka Reapy. A soldier holds a rainy street against a zombie horde until black smoke rolls in and the town burns, like the hell rounds of my Black Ops III Zombies map Rainy Doom."/></p>
 
 ▸ [T7 DXBC](https://github.com/McReaper/t7_dxbc) 🤖 · pure-Go DXBC to HLSL decompiler, each decompilation checked by recompiling and simulating it<br/>
 ▸ [T7 Radiant Bridge](https://github.com/McReaper/t7_radiant_bridge) 🤖 · map editor plugin that lets other programs read and edit the open map, over a named pipe<br/>
