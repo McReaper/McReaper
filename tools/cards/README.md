@@ -15,7 +15,7 @@ python tools/cards/cards.py            # writes assets/cards/*.svg
 
 Each card is 480x300: an animated 480x200 visual over a caption with the title, a tagline and
 a chip saying how it was built (`HANDMADE`, `AI-ASSISTED`, `AI-BUILT`). The README shows them
-at `width="410"` in one centred paragraph: two fit side by side on desktop, and on a phone each
+at `width="420"`, two per centred paragraph: side by side they span the banner's width on desktop, and on a phone each
 shrinks to the screen width, one per row.
 
 | Card | Animation | Source |
@@ -24,6 +24,8 @@ shrinks to the screen width, one per row.
 | T7 Companion | current runs along the logo's traces, pads blink | `src/t7-logo.svg`, from t7_companion |
 | Radio Norvinsk | sound waves from the speaker, an ON AIR lamp | `src/radio-norvinsk.jpg`, the mod's thumbnail |
 | Homelab | Git flows into the cluster | drawn in `cards.py` |
+| Rumblestrip | the road scrolls; a car drifts onto the rumble strip, which lights up, and steers back | drawn in `cards.py`, after the repo's logo |
+| DockerTooling | commands type themselves in a terminal | drawn in `cards.py`, Docker icon from `src/icons.json` |
 
 All animations stop under `prefers-reduced-motion`.
 

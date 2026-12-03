@@ -10,6 +10,7 @@ width on a phone. Animations are CSS only (no scripts, no outside requests) and 
 under prefers-reduced-motion.
 """
 import base64
+import json
 import io
 import os
 import random
@@ -258,8 +259,74 @@ def homelab():
                 "HOMELAB", "k3s on OVH, rebuilt from Git", AI_ASSISTED, "#f0883e", visual, css, defs)
 
 
+# ---------------------------------------------------------------- Rumblestrip: drift onto the strip, rumble, steer back
+
+def rumblestrip():
+    # The logo's road, turned to run across the card: asphalt, rumble strips, edge lines,
+    # the yellow centre line. The road scrolls; a car drifts onto the strip, rumbles, steers back.
+    top, bot = 52, 148
+    grooves = lambda y: "".join(f'<rect x="{x}" y="{y}" width="5" height="12"/>' for x in range(-11, W + 66, 11))
+    dashes = "".join(f'<rect x="{x}" y="98" width="22" height="4" rx="1"/>' for x in range(-36, W + 72, 36))
+    car = ('<g class="car"><rect x="-19" y="-10" width="38" height="20" rx="6" fill="#e6edf3"/>'
+           '<rect x="4" y="-8" width="9" height="16" rx="2" fill="#30363d"/>'
+           '<rect x="-14" y="-8" width="6" height="16" rx="2" fill="#30363d"/></g>')
+    visual = f'''<rect width="{W}" height="{VH}" fill="url(#bggrid)"/>
+    <rect y="{top}" width="{W}" height="{bot - top}" fill="#3a3f47"/>
+    <g class="gr"><g class="strip">{grooves(top + 3)}</g><g class="strip hitme">{grooves(bot - 15)}</g></g>
+    <rect y="{top + 18}" width="{W}" height="3" fill="#f2f2f2"/><rect y="{bot - 21}" width="{W}" height="3" fill="#f2f2f2"/>
+    <g class="ds" fill="#f2c94c">{dashes}</g>
+    <g transform="translate(200 116)">{car}</g>'''
+    defs = '<pattern id="bggrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#9fd8ff" stroke-opacity=".06"/></pattern>'
+    css = '''.strip{fill:#23272d}.gr{animation:gr .3s linear infinite}@keyframes gr{to{transform:translate(-11px,0)}}
+    .ds{animation:ds .6s linear infinite}@keyframes ds{to{transform:translate(-36px,0)}}
+    .hitme{animation:hit 4s infinite}@keyframes hit{0%,34%,58%,100%{fill:#23272d}38%,54%{fill:#f2c94c}}
+    .car{animation:drift 4s ease-in-out infinite}
+    @keyframes drift{0%,8%{transform:translate(0,0) rotate(0)}30%{transform:translate(0,14px) rotate(7deg)}
+    36%{transform:translate(1px,22px) rotate(3deg)}40%{transform:translate(-1px,20px)}44%{transform:translate(1px,23px)}
+    48%{transform:translate(-1px,20px)}52%{transform:translate(0,22px) rotate(-4deg)}78%,100%{transform:translate(0,0) rotate(0)}}'''
+    return card("Rumblestrip: an anti-drift kit for AI-written Go; a car drifts onto the rumble strip and steers back. Written with an AI agent, reviewed by me.",
+                "RUMBLESTRIP", "Anti-drift kit for AI-written Go", AI_ASSISTED, "#f2c94c", visual, css, defs)
+
+
+# ---------------------------------------------------------------- DockerTooling: a terminal in the container
+
+def docker_tooling():
+    icons = json.load(open(os.path.join(SRC, "icons.json"), encoding="utf-8"))
+    prompt = "tooling:~/workspace$ "
+    lines = ["$ ./scripts/bash/tooling.sh", prompt + "kubectl get pods -A", prompt + "helm list -A", prompt + "tofu plan"]
+    loop, x0, y0, adv = 10.0, 30, 82, 8.4      # adv: forced advance per character, as in the badges
+    rows, css = [], []
+    for i, text in enumerate(lines):
+        y = y0 + i * 26
+        w = len(text) * adv + 12
+        start, typed = 0.5 + i * 2.1, 0.06 * len(text)
+        a, b = start / loop * 100, (start + typed) / loop * 100
+        rows.append(f'<text x="{x0}" y="{y}" textLength="{f(len(text) * adv)}" lengthAdjust="spacing" class="tm">{text}</text>'
+                    f'<rect class="cv c{i}" x="{x0 - 2}" y="{y - 15}" width="{f(w)}" height="21" fill="#0b0f14"/>')
+        css.append(f'.c{i}{{animation:c{i} {loop}s steps(1) infinite}}'
+                   f'@keyframes c{i}{{0%,{f(a)}%{{transform:translate(0,0)}}'
+                   + "".join(f'{f(a + (b - a) * k / len(text))}%{{transform:translate({f(adv * k)}px,0)}}' for k in range(1, len(text), max(1, len(text) // 12)))
+                   + f'{f(b)}%,94%{{transform:translate({f(w)}px,0)}}95%,100%{{transform:translate(0,0)}}}}')
+    whale = icons["docker"]["path"]
+    visual = f'''<rect width="{W}" height="{VH}" fill="url(#bggrid)"/>
+    <rect x="16" y="44" width="{W - 32}" height="144" rx="8" fill="#0b0f14" stroke="#30363d" stroke-width="1.5"/>
+    <path d="M16 52a8 8 0 0 1 8-8h{W - 48}a8 8 0 0 1 8 8v8H16z" fill="#161b22"/>
+    <circle cx="32" cy="52" r="4" fill="#ff5f57"/><circle cx="46" cy="52" r="4" fill="#febc2e"/><circle cx="60" cy="52" r="4" fill="#28c840"/>
+    <path transform="translate(220 45) scale(.6)" fill="#2496ED" d="{whale}"/>
+    <text x="240" y="56" class="tb">k8s-tooling</text>
+    <g clip-path="url(#term)">{"".join(rows)}</g>
+    <rect class="cur" x="{x0}" y="{y0 + 3 * 26 + 10}" width="9" height="3" fill="#7ee787"/>'''
+    defs = ('<pattern id="bggrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#9fd8ff" stroke-opacity=".06"/></pattern>'
+            f'<clipPath id="term"><rect x="17" y="61" width="{W - 34}" height="126"/></clipPath>')
+    style = (f".tm{{font:600 14px {MONO_FONT};fill:#c9d1d9}}.tb{{font:600 11px {MONO_FONT};fill:#8b949e}}"
+             ".cur{animation:cur 1s steps(1) infinite}@keyframes cur{50%{opacity:0}}" + "".join(css))
+    return card("DockerTooling: a portable tooling container (kubectl, helm, tofu, k9s, sops) for the homelab, its commands typing in a terminal. Written with an AI agent, reviewed by me.",
+                "DOCKERTOOLING", "Portable tooling container", AI_ASSISTED, "#5cb8ff", visual, style, defs)
+
+
 CARDS = {"rainy-doom": rainy_doom, "t7-companion": t7_companion,
-         "radio-norvinsk": radio_norvinsk, "homelab": homelab}
+         "radio-norvinsk": radio_norvinsk, "homelab": homelab,
+         "rumblestrip": rumblestrip, "docker-tooling": docker_tooling}
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "assets", "cards")
