@@ -15,6 +15,13 @@ Software engineer at Kaizen Solutions · Grenoble 🇫🇷
 ▸ [T7 Radiant Bridge](https://github.com/McReaper/t7_radiant_bridge) 🤖 · map editor plugin that lets other programs read and edit the open map, over a named pipe<br/>
 ▸ [Rainy Doom](https://steamcommunity.com/sharedfiles/filedetails/?id=3745646848) · my Zombies map in Radiant and GSC, made by hand: [600+ commits](https://github.com/McReaper/t7_workspace), 5,100 subscribers
 
+<p align="center">
+  <a href="https://github.com/McReaper/t7_companion"><img src="assets/cards/t7-companion.svg" width="410" alt="T7 Companion: an AI modding toolkit for Black Ops III. AI-assisted."/></a>
+  <a href="https://github.com/VictorMalodPortfolio/Homelab"><img src="assets/cards/homelab.svg" width="410" alt="Homelab: k3s on an OVH VPS, rebuilt from Git. AI-assisted."/></a>
+  <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3745646848"><img src="assets/cards/rainy-doom.svg" width="410" alt="Rainy Doom: my Black Ops III Zombies map, 5,100 subscribers. Handmade."/></a>
+  <a href="https://github.com/McReaper/SPT.RadioNorvinsk"><img src="assets/cards/radio-norvinsk.svg" width="410" alt="Radio Norvinsk: Tarkov raids, told in Discord. AI-built."/></a>
+</p>
+
 <sub>🤝 AI-assisted, reviewed by me · 🤖 AI-built, end to end</sub>
 
 **Contact** · [LinkedIn](https://www.linkedin.com/in/victor-malod/) · Discord `reapy`
